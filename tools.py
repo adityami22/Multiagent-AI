@@ -1,70 +1,99 @@
 
+from langchain.tools import tool
 import requests
 
 from bs4 import BeautifulSoup
 from tavily import TavilyClient
-from langchain.tools import tool
-
+from dotenv import load_dotenv
 from settings import get_api_key
 
+load_dotenv()
+
+
 # Initialize Tavily
-tavily = TavilyClient(api_key=get_api_key("TAVILY_API_KEY"))
+tavily = TavilyClient(
+    api_key=get_api_key("TAVILY_API_KEY")
+)
 
 
 # 1. Web Search Tool
-@tool("web_search")
+@tool
 def web_search(query: str) -> str:
-    """Search the web for recent and reliable information. Return titles, URLs and snippets."""
+    """
+    Search the web for recent and reliable information.
+    Returns titles, URLs and snippets.
+    """
 
     try:
         results = tavily.search(
             query=query,
-            max_results=5
+            max_results=3
         )
 
-        output = []
+        out = []
 
-        for result in results.get("results", []):
-            output.append(
-                f"Title: {result.get('title', 'No title')}\n"
-                f"URL: {result.get('url', 'No URL')}\n"
-                f"Snippet: {result.get('content', '')[:500]}"
+        for r in results.get("results", []):
+
+            out.append(
+                f"Title: {r.get('title', 'No title')}\n"
+                f"URL: {r.get('url', 'No URL')}\n"
+                f"Snippet: {r.get('content', '')[:200]}\n"
             )
 
-        if not output:
-            return "No search results were found."
+        if not out:
+            return "No search results found."
 
-        return "\n\n".join(output)
+        return "\n----\n".join(out)
 
     except Exception as e:
         return f"Web search failed: {str(e)}"
 
 
 # 2. URL Scraping Tool
-@tool("scrape_url")
+@tool
 def scrape_url(url: str) -> str:
-    """Scrape a webpage and return clean text content for deeper research."""
+    """
+    Scrape and return clean text content
+    from a given URL for deeper reading.
+    """
 
     try:
-        response = requests.get(
+        resp = requests.get(
             url,
-            timeout=15,
-            headers={"User-Agent": "Mozilla/5.0"}
+            timeout=8,
+            headers={
+                "User-Agent": "Mozilla/5.0"
+            }
         )
 
-        response.raise_for_status()
+        resp.raise_for_status()
 
-        soup = BeautifulSoup(response.text, "html.parser")
+        soup = BeautifulSoup(
+            resp.text,
+            "html.parser"
+        )
 
+        # Remove unnecessary HTML elements
         for tag in soup([
-            "script", "style", "nav",
-            "footer", "header", "noscript"
+            "script",
+            "style",
+            "nav",
+            "footer",
+            "header",
+            "noscript"
         ]):
             tag.decompose()
 
-        text = soup.get_text(separator=" ", strip=True)
+        text = soup.get_text(
+            separator=" ",
+            strip=True
+        )
 
-        return text[:6000] if text else "No readable content found."
+        return (
+            text[:1500]
+            if text
+            else "No readable content found."
+        )
 
     except Exception as e:
         return f"Could not scrape URL: {str(e)}"
