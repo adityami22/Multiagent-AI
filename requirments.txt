@@ -1,17 +1,10 @@
-# LLM and LangChain (LCEL / Runnable)
-langchain
+langchain>=1.0.0
 langchain-core
-langchain-openai
-openai
-
-# Research Tools
+langchain-groq
 tavily-python
 beautifulsoup4
 requests
-
-# Environment Variables
 python-dotenv
-
-# Structured Outputs
 pydantic
-#streamlit
+rich
+streamlit
