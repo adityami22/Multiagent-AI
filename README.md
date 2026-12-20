@@ -120,7 +120,7 @@ Deep-Research-Desk/
 ├── tools.py
 │   └── Tavily search and web scraping tools
 │
-├── requirment.txt
+├── requirements.txt
 │   └── Project dependencies
 │
 ├── .env
@@ -167,7 +167,7 @@ source venv/bin/activate
 ### Step 3: Install Dependencies
 
 ```bash
-pip install -r requirment.txt
+pip install -r requirements.txt
 ```
 
 Install additional packages used by the application:
