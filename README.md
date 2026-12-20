@@ -204,6 +204,18 @@ streamlit run Uiproject.py
 
 Open the local URL displayed in your terminal to access the application.
 
+### Deploy to Streamlit Community Cloud
+
+1. Connect the GitHub repository in Streamlit Community Cloud and select `Uiproject.py` as the app file.
+2. In **Advanced settings → Secrets**, add the keys in TOML format:
+
+   ```toml
+   GROQ_API_KEY = "your_groq_api_key"
+   TAVILY_API_KEY = "your_tavily_api_key"
+   ```
+
+3. Deploy the app. Keep these values in Streamlit secrets; do not commit them to GitHub.
+
 ## 💻 Command-Line Execution
 
 The project also supports running the research pipeline directly through the terminal.

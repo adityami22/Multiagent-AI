@@ -1,21 +1,14 @@
 
-import os
 import requests
 
-from dotenv import load_dotenv
 from bs4 import BeautifulSoup
 from tavily import TavilyClient
 from langchain.tools import tool
 
-load_dotenv()
+from settings import get_api_key
 
 # Initialize Tavily
-tavily_api_key = os.getenv("TAVILY_API_KEY")
-
-if not tavily_api_key:
-    raise ValueError("TAVILY_API_KEY is missing. Add it to your .env or Streamlit Secrets.")
-
-tavily = TavilyClient(api_key=tavily_api_key)
+tavily = TavilyClient(api_key=get_api_key("TAVILY_API_KEY"))
 
 
 # 1. Web Search Tool

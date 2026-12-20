@@ -1,20 +1,17 @@
 
-import os
-from dotenv import load_dotenv
-
 from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
+from settings import get_api_key
 from tools import web_search, scrape_url
-
-load_dotenv()
 
 # Initialize Groq LLM
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
     temperature=0,
+    api_key=get_api_key("GROQ_API_KEY"),
     max_retries=2
 )
 
