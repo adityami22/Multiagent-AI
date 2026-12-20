@@ -1,58 +1,63 @@
 
+import os
+from dotenv import load_dotenv
+
 from langchain.agents import create_agent
 from langchain_groq import ChatGroq
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
 from tools import web_search, scrape_url
-from dotenv import load_dotenv
-import os
 
 load_dotenv()
 
 # Initialize Groq LLM
 llm = ChatGroq(
     model="openai/gpt-oss-120b",
-    temperature=0
+    temperature=0,
+    max_retries=2
 )
 
 
-# 1. Search agent
+# 1. Search Agent
 def build_search_agent():
     return create_agent(
         model=llm,
         tools=[web_search],
         system_prompt=(
-            "You are a research search agent. "
-            "Search for recent, reliable and detailed information "
-            "using only the web_search tool provided to you. "
-            "Do not call web_open or any other unavailable tool. "
-            "Return the search titles, URLs and relevant information."
+            "You are a professional research search agent. "
+            "Your only available tool is web_search. "
+            "Use the web_search tool to find recent, reliable "
+            "and detailed information. "
+            "Pass the search query using the query argument. "
+            "Never call a tool named search or any other unavailable tool. "
+            "Return titles, URLs and useful information from the results."
         )
     )
 
 
-# 2. Reader agent
+# 2. Reader Agent
 def build_reader_agent():
     return create_agent(
         model=llm,
         tools=[scrape_url],
         system_prompt=(
-            "You are a research reader agent. "
-            "Choose the most relevant URL from the search results "
-            "and use only the scrape_url tool to read its content. "
-            "Do not call web_open or any other unavailable tool. "
-            "Return the detailed scraped content."
+            "You are a professional research reader agent. "
+            "Your only available tool is scrape_url. "
+            "Use scrape_url with the url argument. "
+            "Choose the most relevant URL from the supplied search results. "
+            "Never call search or any other unavailable tool. "
+            "Read the page and return detailed, useful information."
         )
     )
 
 
-# 3. Writer chain
+# 3. Writer Chain
 writer_prompt = ChatPromptTemplate.from_messages([
     (
         "system",
         "You are an expert research writer. "
-        "Write clear, structured and insightful reports."
+        "Write clear, structured, detailed and insightful reports."
     ),
     (
         "human",
@@ -63,11 +68,12 @@ Topic: {topic}
 Research Gathered:
 {research}
 
-Structure the report as:
-- Introduction
-- Key Findings (minimum 3 well-explained points)
-- Conclusion
-- Sources (list all URLs found in the research)
+Use this structure:
+
+1. Introduction
+2. Key Findings (minimum 3 well-explained points)
+3. Conclusion
+4. Sources (list all URLs found in the research)
 
 Be detailed, factual and professional."""
     ),
@@ -76,12 +82,12 @@ Be detailed, factual and professional."""
 writter_chain = writer_prompt | llm | StrOutputParser()
 
 
-# 4. Critic chain
+# 4. Critic Chain
 critic_prompt = ChatPromptTemplate.from_messages([
     (
         "system",
         "You are a sharp and constructive research critic. "
-        "Be honest and specific."
+        "Evaluate reports honestly and specifically."
     ),
     (
         "human",
