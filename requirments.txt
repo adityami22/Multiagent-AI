@@ -1,3 +1,4 @@
+streamlit
 langchain>=1.0.0
 langchain-core
 langchain-groq
@@ -7,4 +8,3 @@ requests
 python-dotenv
 pydantic
 rich
-streamlit
