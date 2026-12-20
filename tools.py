@@ -60,7 +60,7 @@ def scrape_url(url: str) -> str:
     try:
         resp = requests.get(
             url,
-            timeout=8,
+            timeout=9,
             headers={
                 "User-Agent": "Mozilla/5.0"
             }
